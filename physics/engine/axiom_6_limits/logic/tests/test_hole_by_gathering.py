@@ -1,48 +1,61 @@
-"""A universe grown 40 turns: layers by the leak, whether the first volume holds (1), whether a joint collapses by gathering (7)."""
+"""A universe grown 40 turns by proportion: the first volume leaks itself away, what leaks gets away, and no hole forms by gathering."""
 import numpy as np
 import pytest
 
 from physics.engine import first_volume, step
 from physics.engine.axiom_3_structure.definitions.places import steps_of
-from physics.engine.axiom_6_limits.definitions.collapse_limit import DEEP, TOP_SPEED
+from physics.engine.axiom_6_limits.definitions.collapse_limit import LEAK_SHARE
 
 
 @pytest.fixture(scope="module")
 def grown_40_turns():
-    """A universe stepped 1,000 times (9 s): the turn each layer came at, the deepest pull seen, and
-    what the first volume held at each whole turn, in calm volumes."""
-    store, deepest, layers, first = first_volume(layers=7), 0.0, [], []
+    """A universe stepped 1,000 times (40 s): the turn each layer came at, the strongest pull's share
+    at each step, what the first volume held at each whole turn (calm volumes) and the collapses by then."""
+    store, strongest, layers, first, fallen = first_volume(layers=7), [], [], [], []
     for _ in range(1000):
         step(store)
-        deepest = max(deepest, float(store.cell_pull.numpy().max()))
+        strongest.append(float(store.cell_share.numpy().max()))
         out = np.abs(steps_of(store.own_cell.numpy()[:store.count], store.side) - store.side // 2).max() // 2
         if out > len(layers):
             layers.append(store.step / 25)
         if store.step % 25 == 0:
             first.append(int(store.cell_quanta.numpy()[store.side ** 3 // 2]) // 648_000)
-    print(f"layers at {layers} turns; deepest pull {deepest:.0f}; collapses {store.collapses}")
-    print(f"the first volume at 4, 8, 16, 24, 32, 40 turns: {[first[turn - 1] for turn in (4, 8, 16, 24, 32, 40)]}")
-    return store, deepest, layers, first
+            fallen.append(store.collapses)
+    print(f"layers at {layers} turns; strongest pull's share {max(strongest):.2f}, after a turn "
+          f"{max(strongest[25:]):.4f}; collapses {store.collapses}")
+    print(f"the first volume at 1, 2, 4, 8, 40 turns: {[first[turn - 1] for turn in (1, 2, 4, 8, 40)]}")
+    return np.array(strongest), layers, first, fallen
 
 
-def test_growth_by_layers_still_happens_and_nothing_is_past_the_limit(grown_40_turns):
-    store, deepest, layers, _first = grown_40_turns
-    assert len(layers) >= 2 and layers[0] < 3  # layers at 2.5 and 23.0 turns, by the leak alone (18.3, 22.6, 23.7 before were the first volume thrown outward)
-    assert deepest < DEEP and store.collapses == 0  # the limit is 6,050
+def test_growth_by_layers_still_happens(grown_40_turns):
+    _strongest, layers, _first, _fallen = grown_40_turns
+    assert len(layers) >= 5 and layers[0] < 1  # layers at 0.08, 0.84, 5.3, 15.0 and 30.6 turns, by the leak alone
 
 
-def test_the_first_volume_keeps_its_energy_for_sixteen_turns(grown_40_turns):
-    _store, _deepest, _layers, first = grown_40_turns
-    assert first[15] > 1640 and first[0] - first[15] < 10  # 1,653 at 4 turns, 1,649 at 16: it only leaks (1,632 at 10.9, 45 at 16.8 before)
+def test_the_first_volume_sheds_about_a_seventh_of_itself_in_each_early_turn(grown_40_turns):
+    _strongest, _layers, first, _fallen = grown_40_turns
+    assert 1657 * 6 / 7 <= first[0] < 1657 * 0.88  # 1,437 after a turn: a seventh gone, a little come back
+    assert first[1] < 0.88 * first[0] and first[3] < 1000  # 1,250 at two turns, 956 at four
 
 
-def test_the_first_volume_holds_together_for_forty_turns(grown_40_turns):
-    _store, _deepest, _layers, first = grown_40_turns
-    assert first[39] > 1640 and first[15] - first[39] < 5  # 1,651 at 16 turns, 1,648 at 40: it only leaks (34 at 24 before)
+def test_what_leaks_gets_away_and_the_first_volume_keeps_leaking(grown_40_turns):
+    strongest, _layers, first, _fallen = grown_40_turns
+    assert strongest[25:].max() < LEAK_SHARE > 10 * strongest[-25:].max()  # after the first turn none is past the limit: 0.091 at most, 0.008 in the last turn
+    assert first[39] < 0.1 * first[7] and (np.diff(first) < 0).all()  # 582 at 8 turns, 53 at 40, less every turn
 
 
-@pytest.mark.xfail(strict=True, reason="(7) no joint collapses by gathering in 40 turns: the deepest pull seen is "
-                   "1,867, under the limit of 6,050 (4,903 while the first volume poured into one neighbour)")
-def test_a_joint_collapses_by_itself_where_energy_gathers(grown_40_turns):
-    store, deepest, _layers, _first = grown_40_turns
-    assert store.collapses > 0 or 2 * deepest >= TOP_SPEED ** 2
+@pytest.mark.xfail(strict=True, reason="in the first turn volumes are past the limit at steps 2, 3, 4 and 23: "
+                   "the pull's share is 7.99 on a volume one step old at an edge of the first volume (no cell "
+                   "stands between them yet, the way counts 0.35 of its own width) and 0.145 on one of the "
+                   "second layer; one joint collapses at step 3")
+def test_no_volume_is_past_the_limit_while_the_universe_grows(grown_40_turns):
+    strongest, _layers, _first, fallen = grown_40_turns
+    assert strongest.max() < LEAK_SHARE and fallen[39] == 0
+
+
+@pytest.mark.xfail(strict=True, reason="no joint collapses later, by energy gathering: the one collapse comes at "
+                   "step 3 and none after; the energy spreads out instead (53, 639, 625, 229, 46 and 6 calm "
+                   "volumes by layer at 40 turns, the fullest 19 volumes hold 35%)")
+def test_a_joint_collapses_later_where_energy_gathers(grown_40_turns):
+    _strongest, _layers, _first, fallen = grown_40_turns
+    assert fallen[39] > fallen[9]

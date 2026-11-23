@@ -1,26 +1,26 @@
-"""Two volumes stand their half widths and their joint's thickness apart; the pull across falls with it; the push rises steeply."""
+"""Two volumes stand their half widths and their joint's thickness apart; the pull across and the push back are both shares."""
 import numpy as np
 import warp as wp
 
 from physics.engine.axiom_5_packing.definitions.pull_push import (
-    GIVE, PULL, apart_of, given, pull_across, push_back)
+    GIVE, apart_of, given, pull_across, push_back)
 
 
 @wp.kernel
-def _read(held: wp.array(dtype=wp.vec3d), felt: wp.float64, found: wp.array(dtype=wp.vec4d)):
+def _read(held: wp.array(dtype=wp.vec3d), others: wp.float64, found: wp.array(dtype=wp.vec4d)):
     left, right, joint = held[wp.tid()][0], held[wp.tid()][1], held[wp.tid()][2]
     apart = apart_of(left, right, joint)
-    pull, push = pull_across(felt * left, felt * right, apart), push_back(joint)
+    pull, push = pull_across(left, right, apart, left + right + others), push_back(joint, left, right)
     gives = given(wp.vec4d(pull, push, pull, pull), wp.float64(0.01))
     found[wp.tid()] = wp.vec4d(pull, push, gives, apart)
 
 
-def _forces(*held: tuple, felt: float = 1.0) -> np.ndarray:
+def _forces(*held: tuple, others: float = 0.0) -> np.ndarray:
     """Pull, push, what is given in a hundredth of a turn and the distance, for each (left, right,
-    joint) quanta; each volume feels a pull of `felt` times its own quanta."""
+    joint) quanta; all the energy there is: the two volumes' and `others`."""
     found = wp.zeros(len(held), dtype=wp.vec4d, device="cpu")
     wp.launch(_read, dim=len(held), device="cpu",
-              inputs=[wp.array(held, dtype=wp.vec3d, device="cpu"), wp.float64(felt), found])
+              inputs=[wp.array(held, dtype=wp.vec3d, device="cpu"), wp.float64(others), found])
     return found.numpy()
 
 
@@ -38,21 +38,26 @@ def test_two_joined_volumes_never_stand_closer_than_their_widths_however_squeeze
     assert (apart > widths).all() and np.allclose(apart - widths, [1 / one[2] for one in held])
 
 
-def test_two_calm_volumes_hold_their_joint_five_sixths_as_thick_as_they_are_wide():
-    pull, push, gives, apart = _forces((1, 1, 1.2003), felt=1.5455)[0]  # alone, each lies 1 and 1 over 1.83 deep
-    assert abs(apart - 1.833) < 0.001 and abs(pull - push) < 0.01 * push
+def test_two_volumes_that_hold_the_same_never_squeeze_their_joint_however_packed():
+    calm = _forces((1, 1, 1))[0]
+    assert np.allclose(calm[:3], [0.25, 0.5, 0])  # each half of all, 2 apart: a quarter; the joint's share a half
+    held = [(both, both, joint) for both in (0.02, 1, 50) for joint in (0.01, 1, 1e6)]
+    pull, push, gives, _apart = _forces(*held).T  # the joint `part` of a volume: pull part squared
+    assert (pull < push).all() and (gives == 0).all()  # over (1 + part) squared, push half of part
 
 
-def test_the_pull_grows_with_both_volumes_and_falls_with_the_distance():
-    base, more_left, more_right, fatter_joint = _forces((1, 1, 1), (2, 1, 1), (1, 2, 1), (1, 1, 0.5))
-    assert np.isclose(base[0], PULL / base[3] ** 2)
-    assert more_left[0] > base[0] and np.isclose(more_left[0], more_right[0])
-    assert fatter_joint[0] < base[0]  # a fatter joint holds its volumes further apart
-    assert (_forces((1, 1, 1), felt=0.0)[:, [0, 2]] == 0).all()  # no pull felt: no squeeze
+def test_the_pull_is_each_volume_s_share_over_the_distance_in_the_other_s_widths():
+    base, uneven, turned, fatter_joint = _forces((1, 1, 1), (1.5, 0.5, 1), (0.5, 1.5, 1), (1, 1, 0.5))
+    shares = 0.75 / 0.5 ** 2 + 0.25 / 1.5 ** 2  # A's share in B's widths, and B's in A's
+    assert np.isclose(uneven[0], shares / uneven[3] ** 2) and np.isclose(uneven[0], turned[0])  # 0.571
+    assert uneven[0] > base[0] > fatter_joint[0]  # uneven pulls harder; a fatter joint holds them further apart
+    among = _forces((1, 1, 1), others=2.0)[0]  # as much energy again elsewhere: each one's share is half
+    assert np.isclose(among[0], base[0] / 2) and among[1] == base[1]
 
 
-def test_the_push_rises_steeply_and_what_is_given_is_the_unanswered_share():
-    calm, twice = _forces((1, 1, 1), (1, 1, 2), felt=2.0)
-    assert calm[1] == 1 and twice[1] == 16  # twice the quanta: 16 times the push
-    assert calm[0] > 1 and np.isclose(calm[2], GIVE * 0.01 * (calm[0] - 1) / calm[0])
+def test_the_push_is_the_joint_s_share_beside_its_volumes_and_what_is_given_is_the_unanswered_share():
+    calm, twice, uneven = _forces((1, 1, 1), (1, 1, 2), (1.5, 0.5, 1))
+    assert calm[1] == 0.5 and twice[1] == 1  # twice the quanta: twice the push
+    assert uneven[0] > uneven[1] == 0.5  # squeezed: pull 0.571
+    assert np.isclose(uneven[2], GIVE * 0.01 * (uneven[0] - 0.5) / uneven[0])
     assert twice[2] == 0  # the push is the bigger: nothing gives

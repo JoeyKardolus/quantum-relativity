@@ -35,7 +35,7 @@ def roomier(store: Store, layers: int) -> Store:
     new = first_volume(store.across, str(store.box_quanta.device), layers, near=store.near)
     out, count = (new.side - store.side) // 2, store.count
     there = np.ravel_multi_index(tuple((steps_of(np.arange(store.side ** 3), store.side) + out).T), (new.side,) * 3)
-    for name in ("cell_quanta", "cell_made", "cell_pull", "cell_flow"):
+    for name in ("cell_quanta", "cell_made", "cell_share", "cell_flow"):
         moved = np.zeros_like(getattr(new, name).numpy())
         moved[there] = getattr(store, name).numpy()
         getattr(new, name).assign(moved)

@@ -20,7 +20,7 @@ from physics.engine.axiom_3_structure.definitions.store import slot_at
 from physics.engine.axiom_3_structure.logic.spare import copies
 from physics.engine.axiom_4_crossing.definitions.passage import row_minus, rub_share
 from physics.engine.axiom_5_packing.definitions.pull_push import apart_of
-from physics.engine.axiom_6_limits.definitions.collapse_limit import DEEP, TOP_SPEED
+from physics.engine.axiom_6_limits.definitions.collapse_limit import LEAK_SHARE, TOP_SPEED
 
 wp.set_module_options({"fuse_fp": False})
 
@@ -29,7 +29,7 @@ wp.set_module_options({"fuse_fp": False})
 def _cross(own_cell: wp.array(dtype=wp.int32), tile_home: wp.array(dtype=wp.int32),
            tile_slots: wp.array(dtype=wp.int32), side: wp.int32, across: wp.int32,
            a_turn: wp.float64, calm: wp.float64, deep: wp.float32, top: wp.float64,
-           cell_pull: wp.array(dtype=wp.float32), held: wp.array(dtype=wp.int64),
+           cell_share: wp.array(dtype=wp.float32), held: wp.array(dtype=wp.int64),
            flowed: wp.array2d(dtype=wp.int64), had: wp.array2d(dtype=wp.int32),
            cell_quanta: wp.array(dtype=wp.int64), cell_flow: wp.array2d(dtype=wp.int64),
            box_quanta: wp.array2d(dtype=wp.int32), box_phase: wp.array2d(dtype=wp.float32)):
@@ -41,7 +41,7 @@ def _cross(own_cell: wp.array(dtype=wp.int32), tile_home: wp.array(dtype=wp.int3
     giver, taker = ends[way], ends[1 - way]
     gives, takes = slot_at(tile_home, tile_slots, giver), slot_at(tile_home, tile_slots, taker)
     minus = row_minus(had, slot, box % across, across, axis)
-    if gives < 0 or takes < 0 or minus <= wp.float64(0.0) or cell_pull[giver] >= deep or wp.min(held[giver], held[taker]) <= wp.int64(0):
+    if gives < 0 or takes < 0 or minus <= wp.float64(0.0) or cell_share[giver] >= deep or wp.min(held[giver], held[taker]) <= wp.int64(0):
         return  # no volume either side, no minus between, or past the limit: nothing passes
     own = wp.float64(flowed[giver, axis]) * wp.float64(1 - 2 * way)  # the giver's flow toward this joint
     if own <= wp.float64(0.0):
@@ -76,5 +76,5 @@ def cross(store) -> None:
     wp.launch(_cross, dim=(store.count, across ** 3, 2), device=store.box_quanta.device,
               inputs=[store.own_cell, store.tile_home, store.tile_slots, store.side, across,
                       wp.float64(store.turn_per_step / (2.0 * wp.pi)),
-                      wp.float64(QUANTA_A_BOX * across ** 3), DEEP, wp.float64(TOP_SPEED), store.cell_pull, *copies(store),
+                      wp.float64(QUANTA_A_BOX * across ** 3), LEAK_SHARE, wp.float64(TOP_SPEED), store.cell_share, *copies(store),
                       store.cell_quanta, store.cell_flow, store.box_quanta, store.box_phase])

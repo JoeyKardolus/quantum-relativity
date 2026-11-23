@@ -8,11 +8,11 @@ PYTHONPATH=. .venv/bin/python -m physics.view --scene crossing  # volume, joint,
 PYTHONPATH=. .venv/bin/python -m physics.view --scene grow      # the leak tears off layers: X Y Z, C
 PYTHONPATH=. .venv/bin/python -m physics.view --scene grow --far DIR --minutes 40   # run far, no window: DIR/far.log, kept states
 PYTHONPATH=. .venv/bin/python -m physics.view --scene grow --from DIR/last.npz      # watch a kept state and step on
-PYTHONPATH=. .venv/bin/python -m physics.view --scene hole      # a packed middle collapses
+PYTHONPATH=. .venv/bin/python -m physics.view --scene hole      # a packed middle (it leaks away; no collapse yet)
 PYTHONPATH=. .venv/bin/python -m physics.view --scene fall     # the grown ball, two regions made fuller
 PYTHONPATH=. .venv/bin/python -m physics.view --scene dense    # the grown ball, one region made fuller
 PYTHONPATH=. .venv/bin/python -m physics.view --scene coast    # the same region set going
-PYTHONPATH=. .venv/bin/pytest -q physics                        # two minutes, on the CPU; a minute more when the ball is grown
+PYTHONPATH=. .venv/bin/pytest -q physics                        # two minutes, on the CPU
 ```
 
 - No file over 80 lines; `definitions/` and `logic/`, each with `tests/`; no loose files.

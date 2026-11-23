@@ -1,19 +1,15 @@
-"""Pull: energy attracts energy, pair by pair, after a delay.
+"""Pull: energy attracts energy, pair by pair, after a delay, all by proportion.
 
-The law, three lines. Every volume is pulled toward every other volume by that one's plus
-energy (in calm volumes: more packed, more in one place, stronger) over the square of the
-distance between them. The distance is counted through the cells' sizes: along each of the
-three directions the sizes of the cells that lie between the two (`logic/between.py`). The
-pull travels at the one top speed (`TOP_SPEED`), so a volume reads the other's energy as it
-was the distance over that speed ago, never sooner than a step.
+The law (owner, 2026-11-23). Every volume is pulled toward every other volume by that one's
+share of all the plus energy, over the square of the distance between them. The distance is
+counted through the cells' sizes (`logic/between.py`) and then in the pulled volume's own
+widths, never on a fixed ruler: a width is one over its energy. The pull travels at the one
+top speed (`TOP_SPEED`), so a volume reads the other's energy as it was the distance over
+that speed ago, never sooner than a step.
 
-There is no self term: a volume is never in its own sum, so it cannot move itself whatever
-its joints look like. The way from one volume to another is the other's way turned round,
-so two volumes that hold steady pull each other equally and oppositely.
-
-How deep a volume lies (`cell_pull`, what the squeeze and the collapse limit read) is its
-own energy and every other's over its distance, read as late. No number is set: a calm
-volume pulls 1 at one calm length, the units the pull was already counted in.
+There is no self term: a volume is never in its own sum, so it cannot move itself. The pull's
+share on a volume (`cell_share`: the others' shares over their distances squared) is what
+the limit reads against the leak's share. No number is set.
 
 Cost. On the card, a thread a volume. All pairs (`near` 0) is the law with nothing left
 out, right for some thousand volumes. For more the far pull is read off groups

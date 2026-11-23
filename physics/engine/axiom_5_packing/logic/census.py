@@ -60,7 +60,7 @@ def census(store: Store) -> dict:
             "biggest": [round(float(one), 3) for one in others[:4]], "gatherings": len(found),
             "fullest": [(round(energy, 3), at) for energy, at in found[:3]],
             "apart": apart_of_two(store, held, found), "collapses": store.collapses,
-            "deepest": float(store.cell_pull.numpy().max())}
+            "strongest": float(store.cell_share.numpy().max())}
 
 
 def line_of(seen: dict) -> str:
@@ -68,4 +68,4 @@ def line_of(seen: dict) -> str:
     return (f"turn {seen['turns']:.0f}  volumes {seen['volumes']}  layers {seen['layers']}  first {seen['first']:.1f} "
             f"({100 * seen['share']:.2f}% of plus {seen['plus']:.1f})  minus {seen['minus']:.0f}  over a calm volume "
             f"{seen['over_calm']}  biggest {seen['biggest']}  gatherings {seen['gatherings']} {seen['fullest']} "
-            f"apart {seen['apart']:.1f}  collapses {seen['collapses']}  deepest {seen['deepest']:.0f}")
+            f"apart {seen['apart']:.1f}  collapses {seen['collapses']}  strongest {seen['strongest']:.3f}")

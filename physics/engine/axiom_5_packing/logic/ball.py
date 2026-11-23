@@ -1,12 +1,12 @@
 """Ball: a universe the engine grew by its leak, kept, and the scenes that show gravity in it.
 
 Nothing here lays a grid: `ball` steps a first volume until a volume stands three layers out
-(a minute on the CPU; kept in the tmp folder under a name made of the engine's source, so a
+(133 steps, 3 seconds on the CPU; kept in the tmp folder under a name made of the engine's source, so a
 changed engine grows its own). A scene then stages one thing in that ball, as a check does: a region
 (a volume and the six at its sides, those that stand) is made 4 times fuller, and for
 `coasting` set going. Chosen before any run: the two falling regions lie 4 volumes apart, as
 on the bench, and one volume off the middle so the first volume is not between them; the
-dense and the coasting region lie two volumes out, in the thin outer part.
+dense and the coasting region lie two volumes out (one of its volumes is of the full 26).
 """
 import hashlib
 import tempfile
@@ -65,10 +65,10 @@ def falling(across: int = ACROSS, device: str = "cpu") -> Store:
 
 
 def dense(across: int = ACROSS, device: str = "cpu") -> Store:
-    """One fuller region in the ball's outer part: does it gather on its own middle and hold."""
+    """One fuller region two volumes out: does it gather on its own middle and hold."""
     return staged((OUT,), False, across, device)
 
 
 def coasting(across: int = ACROSS, device: str = "cpu") -> Store:
-    """One fuller region in the ball's outer part set going: how far does it get."""
+    """One fuller region two volumes out set going: how far does it get."""
     return staged((OUT,), True, across, device)

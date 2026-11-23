@@ -25,11 +25,11 @@ def test_the_same_start_gives_the_same_crossing():
 
 
 def test_the_same_start_gives_the_same_growth():
-    first, again = first_volume(layers=2), first_volume(layers=2)
-    for _ in range(150):
+    first, again = first_volume(layers=3), first_volume(layers=3)
+    for _ in range(60):  # 2.4 turns: two layers stand (at step 21) and one joint has collapsed (at step 3)
         step(first)
         step(again)
-    assert first.count == again.count > 27  # the first layer has torn off
+    assert first.count == again.count > 27 and first.collapses == again.collapses == 1  # the first layer has torn off
     assert np.array_equal(first.box_quanta.numpy(), again.box_quanta.numpy())
     assert np.array_equal(first.box_phase.numpy(), again.box_phase.numpy())
     assert np.array_equal(first.cell_quanta.numpy(), again.cell_quanta.numpy())

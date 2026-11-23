@@ -10,7 +10,7 @@ def test_a_far_run_logs_keeps_and_a_kept_state_steps_on_box_for_box(tmp_path):
     lines = (tmp_path / "far.log").read_text().splitlines()
     assert [line.split()[1] for line in lines if line.startswith("turn")] == ["0", "2", "4", "6", "6"]  # the last: as it ended
     assert "kept at turn 4" in lines[3] and lines[-1].startswith(f"ended at step {store.step}")
-    assert store.near == NEAR and store.count == 81  # the first layer stands: 27 volumes, 54 joints
+    assert store.near == NEAR and store.count == 477  # three layers stand: 146 volumes, 45% of the energy in the first
     roomy = resumed(tmp_path / "last.npz", more=2)  # the same universe with room for two layers more
     assert roomy.side == store.side + 8 and roomy.count == store.count and roomy.step == store.step
     again = resumed(tmp_path / "last.npz")
@@ -18,5 +18,5 @@ def test_a_far_run_logs_keeps_and_a_kept_state_steps_on_box_for_box(tmp_path):
         step(store)
         step(again)
     assert again.near == NEAR and again.step == store.step
-    for name in ("cell_quanta", "cell_flow", "cell_pull", "box_quanta", "box_phase"):
+    for name in ("cell_quanta", "cell_flow", "cell_share", "box_quanta", "box_phase"):
         assert np.array_equal(getattr(store, name).numpy(), getattr(again, name).numpy()), name

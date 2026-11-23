@@ -1,12 +1,12 @@
-"""Hole: a small grown patch whose middle is packed until it gives way, to watch a collapse.
+"""Hole: a small grown patch whose middle is packed, to watch whether it gives way.
 
-In a grown universe nothing is as deep as the first volume, and the first volume is under
-the limit, so no joint collapses there by itself. This start stages one: a patch grown by
-its leak, then the first volume and the six at its sides each packed to hold `times` what
-a universe's first volume holds (`FIRST_QUANTA`: no new number). Each one's pull reaches
-the others a step late; three steps on all seven are past the limit, and so are the volumes
-a thin joint off them: 54 joints flip to plus at once and no more, and nothing leaves the
-merged volume. Only a scene's start stages; no step does.
+This start stages what was a collapse under the old limit: a patch grown by its leak, then
+the first volume and the six at its sides each packed to hold `times` what a universe's
+first volume holds (`FIRST_QUANTA`: no new number). By proportion (owner, 2026-11-23) it no
+longer gives way: a packed volume is narrow, so every other volume stands far off counted in
+its own widths, the pull's share on the seven is 2e-8 against the leak's seventh, no joint
+falls and the region leaks away (11,552 to 9,238 calm volumes in 60 steps). Only a scene's
+start stages; no step does.
 """
 from physics.engine.axiom_3_structure.definitions.kinds import ACROSS
 from physics.engine.axiom_3_structure.definitions.store import Store

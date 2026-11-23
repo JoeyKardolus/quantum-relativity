@@ -16,8 +16,8 @@ def test_the_three_cells_sizes_follow_their_quanta_as_energy_crosses():
     for _ in range(100):
         step(store)
     left, joint, right = (size_of(int(held), 6) for held in store.cell_quanta.numpy()[list(line_cells())])
-    assert left > 2 / 3 and right < 2.0 and 0.9 < joint < 1.0  # A grew, B shrank; the joint is squeezed a little (0.94)
-    even = three_cells(parts=(2, -2, 2))  # two calm volumes squeeze their joint: it shrinks
+    assert left > 2 / 3 and right < 2.0 and 0.9 < joint < 1.0  # A grew, B shrank; the joint is squeezed a little (0.92)
+    even = three_cells(parts=(2, -2, 2))  # two calm volumes pull a quarter on their joint's half: not squeezed
     for _ in range(100):
         step(even)
-    assert size_of(int(even.cell_quanta.numpy()[line_cells()[1]]), 6) < 0.99
+    assert size_of(int(even.cell_quanta.numpy()[line_cells()[1]]), 6) == 1.0  # it keeps its size

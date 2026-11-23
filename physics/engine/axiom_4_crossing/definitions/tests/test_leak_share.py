@@ -1,25 +1,14 @@
-"""The bigger a volume, the bigger the share it leaks, never a seventh; a phase points to each of the 26 directions alike."""
+"""Every volume leaks a seventh of itself a turn; a phase points to each of the 26 directions alike."""
 import numpy as np
 import warp as wp
 
 from physics.engine.axiom_3_structure.definitions.places import steps_of
-from physics.engine.axiom_4_crossing.definitions.leak_share import leak_share, pointed, toward
+from physics.engine.axiom_4_crossing.definitions.leak_share import LEAK_SHARE, pointed, toward
+from physics.engine.axiom_6_limits.definitions.least_whirl import PARTS
 
 
-@wp.kernel
-def _shares(calms: wp.array(dtype=wp.float64), found: wp.array(dtype=wp.float64)):
-    found[wp.tid()] = leak_share(calms[wp.tid()] * wp.float64(648000.0), wp.float64(648000.0))
-
-
-def test_a_thinner_volume_leaks_a_bigger_share_and_none_more_than_a_seventh():
-    found = wp.zeros(6, dtype=wp.float64, device="cpu")
-    wp.launch(_shares, dim=6, device="cpu",
-              inputs=[wp.array([1000, 2, 1, 0.5, 1 / 60, 1e-6], dtype=wp.float64, device="cpu"), found])
-    shares = found.numpy()
-    assert shares[2] == 1 / 8 and np.isclose(shares[1], 1 / 9)  # a calm volume: an eighth a turn
-    assert (np.diff(shares) > 0).all() and shares[-1] < 1 / 7  # the bigger, the more; never a seventh
-    assert np.isclose(shares[0], 0.001, rtol=0.01)  # packed: in step with its size, 1/1000
-    assert shares[4] < 1 / 7  # the thinnest whirl keeps more than six sevenths of itself a turn
+def test_every_volume_leaks_one_of_its_seven_parts_a_turn():
+    assert LEAK_SHARE == 1 / PARTS == 1 / 7  # itself and its six sides: no new number
 
 
 @wp.kernel

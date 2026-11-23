@@ -6,22 +6,16 @@ its two, as thick as its own size (the one size law). The distance between two v
 middles is half the one's width, the joint's thickness and half the other's: never less
 than their widths allow. The squeeze makes the joint's quanta rise, so it thins, never to 0.
 
-Pull across: `PULL` times how deep the one volume lies (`pull.py`: its own energy and every
-other's over its distance) times how deep the other lies, over that distance squared. Push back: how packed the joint is, its quanta over its room: quanta to the
-power `STEEP`. A joint is squeezed while the pull is the bigger, and gives by `GIVE`.
+By proportion (owner, 2026-11-23: a joint's energy is decided by the proportion of force on
+it from its pulling volumes). Pull across: what its two volumes pull on each other, each one's
+share of all the energy over the distance squared, counted in the other's widths. Push back:
+the joint's own share, its quanta over its two volumes'. A joint is squeezed while the pull is
+the bigger, and gives by `GIVE`: so its energy follows the pull across it and stops there.
 """
 import warp as wp
 
 from physics.engine.axiom_3_structure.definitions.store import slot_at
 
-# The push's one setting, chosen before any run: 4, which is 1 for the quanta and 3 for the
-# room (a size in three directions). It is what the size law gives; nothing was fitted.
-STEEP = 4.0
-# The squeeze's one setting, kept as layer 4 chose it (under the distance law of then: 1.28
-# ** 4 * 1.25 ** 2 / 1.2 ** 2) and not moved when the distance became the plain sum: by that
-# sum two calm volumes alone held their joint as thick as they are wide. Under the pair pull each
-# lies 1.55 deep, not 1.2, and the joint holds 1.20: 0.83 thick. The number's reason is gone; the owner's to rule.
-PULL = 2.92
 # How fast a joint gives way, chosen before any run: to a wholly unanswered pull, a quarter
 # in one turn of a calm swirl.
 GIVE = 0.25
@@ -35,15 +29,15 @@ def apart_of(left: wp.float64, right: wp.float64, joint: wp.float64) -> wp.float
 
 
 @wp.func
-def pull_across(before: wp.float64, after: wp.float64, apart: wp.float64) -> wp.float64:
-    """The pull across a joint whose volumes feel the pulls `before` and `after`, `apart` apart."""
-    return wp.float64(PULL) * before * after / (apart * apart)
+def pull_across(left: wp.float64, right: wp.float64, apart: wp.float64, whole: wp.float64) -> wp.float64:
+    """The pull across a joint: its volumes hold `left` and `right` of `whole`, their middles `apart`."""
+    return (left / (right * right) + right / (left * left)) / (whole * apart * apart)
 
 
 @wp.func
-def push_back(joint: wp.float64) -> wp.float64:
-    """The push of a joint that holds `joint` quanta (counted above 0)."""
-    return wp.pow(joint, wp.float64(STEEP))
+def push_back(joint: wp.float64, left: wp.float64, right: wp.float64) -> wp.float64:
+    """The push of a joint that holds `joint` quanta (counted above 0): its share beside its two volumes."""
+    return joint / (left + right)
 
 
 @wp.func

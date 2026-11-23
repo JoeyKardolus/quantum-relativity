@@ -16,10 +16,12 @@ def _course(across: int, parts: tuple) -> np.ndarray:
 
 
 def test_the_course_is_the_same_at_6_12_and_24_boxes_across():
-    for parts in ((3, -2, 1), (4, -2, 4)):  # the leak passing; then two full volumes squeezing their joint
+    # the leak passing; then a full volume and a thin one squeezing their joint (two full ones, the old
+    # second case, no longer squeeze theirs: equal volumes pull across less than the joint pushes)
+    for parts in ((3, -2, 1), (8, -1, 1)):
         least, more, most = (_course(across, parts) for across in (6, 12, 24))
         print(parts, least[1], np.abs(more - least).max(), np.abs(most - least).max())
-        assert least[1, 0] < 1.499 or least[1, 1] < -1.2  # things happened: A from 1.5; the joint from -1
-        # within 0.01 of a calm volume's quanta (measured: 0.002 crossing, 0.006 squeezing, in a
-        # turn; the crossing drifts apart later, 0.023 after four turns: wider caps carry more)
+        assert least[1, 0] < parts[0] / 2 - 0.008 and least[1, 1] < parts[1] / 2 - 0.02  # things happened: A
+        # from 1.5 to 1.491 and from 4 to 3.981; the joint from -1 to -1.029 and from -0.5 to -0.594.
+        # Within 0.01 of a calm volume's quanta (measured: 0.0013 the first, 0.0044 the second, in a turn)
         assert np.abs(more - least).max() < 0.01 and np.abs(most - least).max() < 0.01

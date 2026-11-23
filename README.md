@@ -115,15 +115,25 @@ the tears, 25% waits at free places, and 12% is in the volumes round it,
 thousandths of a calm volume each. No lump forms, nothing falls, no joint collapses, about a
 hundred volumes are whole whirls, and nine in ten hold less than a least whirl.
 
-Not right yet: that ball is one packed volume in a thin halo. The first volume holds 1,640 of its 1,646
-calm volumes, the others a fiftieth of a calm volume each in cells 30 calm lengths wide. So in the ball
-(`--scene fall`, `dense`, `coast`) two regions made 4 times fuller do not draw together (3.18 volumes
-apart, 3.27 after 3 turns): the first volume pulls each 16,000 times as hard as they pull each other,
-and what they were given falls to it. A fuller region does not hold (it keeps 0.5 to 0.8 of what it
-was given) and one set going gets a hundredth of a cell in 3 turns. On the hand-laid benches, kept as
-tests, lumps still fall together. No joint collapses by gathering (deepest pull 1,867 against the
-limit 6,050), nothing goes round anything, and the squeezed joints make minus without end. How strong
-the pull is, and how much of the universe's energy the first volume keeps, are the owner's to rule.
+Everything goes by proportion (owner, 2026-11-23). That run showed the fault: the leak was an amount,
+about one calm volume a turn whatever a volume held. Now every law is a share. A volume leaks one
+seventh of what it holds a turn. A puller counts as its share of all the energy, and a distance is
+counted in the pulled volume's own widths, never on a fixed ruler. A black hole is where the pull's
+share passes the leak's seventh. A joint's energy follows what its two volumes pull on each other.
+Three settings went with it; no number is set for the leak, the limit or the squeeze. Measured over
+40 turns from one volume: the first volume holds 1,437, 1,250, 1,092 and 956 calm volumes after turns
+1 to 4, 253 at turn 16 and 53 at turn 40. Its energy stands in five layers round it (639, 625, 229,
+46 and 6 calm volumes) in 643 volumes, every one a whole whirl, and the joints hold 40 calm volumes
+of minus, 2.5% of the plus.
+
+Not right yet: nothing gathers. The universe spreads, but a fuller volume no longer gains from its
+neighbours, two fuller volumes do not draw each other (each goes 0.08 calm lengths away in 3 turns),
+and a packed middle leaks away instead of collapsing. The pull is no longer equal and opposite:
+counted in the pulled volume's own widths, a thin volume is drawn 27 times as hard as it draws on
+the three-cell bench. All the energy is read as it is now, so a change is felt everywhere at once.
+Two equal volumes never squeeze their joint. One joint collapses at step 3 of a grown universe, by
+a distance that counts less than half a volume's own width, and none later. Nothing goes round
+anything. The pull's delay is still in calm lengths.
 Progress is tracked on
 [issue #1](https://github.com/JoeyKardolus/quantum-relativity/issues/1).
 Misses are reported as misses; nothing is tuned to look good.
@@ -137,7 +147,7 @@ PYTHONPATH=. .venv/bin/python -m physics.view --scene crossing   # a volume, a j
 PYTHONPATH=. .venv/bin/python -m physics.view --scene grow       # one volume leaks and sheds layer after layer of new volumes; X Y Z look along, C whole or flat cut
 PYTHONPATH=. .venv/bin/python -m physics.view --scene grow --far DIR --minutes 40   # the same universe run far forward with no window: a log and kept states in DIR
 PYTHONPATH=. .venv/bin/python -m physics.view --scene grow --from DIR/last.npz      # watch a kept state of that run and step on from it
-PYTHONPATH=. .venv/bin/python -m physics.view --scene hole       # a packed middle collapses, keeps what it holds and takes in more
+PYTHONPATH=. .venv/bin/python -m physics.view --scene hole       # a packed middle (it leaks away; no collapse yet)
 PYTHONPATH=. .venv/bin/python -m physics.view --scene fall       # the grown ball, two regions made fuller (grown once, a minute, then kept)
 PYTHONPATH=. .venv/bin/python -m physics.view --scene dense      # the grown ball, one region made fuller
 PYTHONPATH=. .venv/bin/python -m physics.view --scene coast      # the same region set going

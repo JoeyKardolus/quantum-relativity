@@ -33,7 +33,7 @@ def past_of(store: Store) -> wp.array:
 
 
 def pulls(store: Store) -> tuple:
-    """The own volumes, how deep each lies and the pull on each along the three directions (a speed a turn)."""
+    """The own volumes, the pull's share on each and the pull on each along the three directions, by proportion."""
     held, a_turn = held_of(store), store.turn_per_step / (2.0 * np.pi)
     cells = volumes_of(store, held)
     at = steps_of(cells, store.side)
@@ -47,4 +47,6 @@ def pulls(store: Store) -> tuple:
     np.fill_diagonal(apart, np.inf)  # no volume is another to itself
     late = steps_late(apart, a_turn)
     then = np.where(late <= store.step, past[(store.step - late) % REACH, column[None, :]], 0.0)
-    return cells, energy + (then / apart).sum(axis=1), ((then / apart ** 3)[..., None] * way).sum(axis=1)
+    whole, wide = energy.sum(), 1.0 / energy  # all the energy, and each volume's own width
+    return (cells, (then / apart ** 2).sum(axis=1) * wide ** 2 / whole,
+            ((then / apart ** 3)[..., None] * way).sum(axis=1) * wide[:, None] ** 3 / whole)

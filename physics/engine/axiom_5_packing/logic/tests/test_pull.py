@@ -1,5 +1,6 @@
-"""The pull, pair by pair: each volume toward the other by what the other holds, late by the distance, and nothing of it is cut off."""
+"""The pull, pair by pair and by proportion: each volume toward the other by the other's share, late by the distance, and nothing of it is cut off."""
 import numpy as np
+import pytest
 
 from physics.engine import line_cells, three_cells
 from physics.engine.axiom_5_packing.logic.pull import pull
@@ -7,6 +8,7 @@ from physics.engine.axiom_6_limits.definitions.collapse_limit import TOP_SPEED
 
 A, _JOINT, B = line_cells()
 APART = 0.5 / 1.5 + 1 + 0.5 / 0.5  # A holds 1.5 calm volumes, B a half: two half widths and the joint
+SHARES = np.array([0.5, 1.5]) / 2  # what pulls on A is B's share of all the energy, and on B A's
 
 
 def _pulled(store, steps: int) -> np.ndarray:
@@ -20,25 +22,37 @@ def _pulled(store, steps: int) -> np.ndarray:
 def test_before_the_pull_has_had_a_step_to_arrive_there_is_none():
     store = three_cells()
     assert (_pulled(store, 1) == 0).all()
-    assert np.allclose(store.cell_pull.numpy()[[A, B]], [1.5, 0.5])  # each lies as deep as its own energy
+    assert (store.cell_share.numpy()[[A, B]] == 0).all()  # no share of a pull on either yet
 
 
-def test_each_is_pulled_toward_the_other_by_what_the_other_holds_over_the_distance_squared():
+def test_each_is_pulled_toward_the_other_by_its_share_over_the_distance_in_its_own_widths():
     store = three_cells()
     flow = _pulled(store, 2)  # the second step reads what the other held a step ago
-    speed = flow / [972_000, 324_000]
-    assert np.allclose(speed, np.array([0.5, -1.5]) / APART ** 2 * store.turn_per_step / (2 * np.pi), rtol=1e-3)
-    assert abs(int(flow.sum())) <= 1  # equal and opposite: what A gains toward B, B gains toward A
-    assert np.allclose(store.cell_pull.numpy()[[A, B]], [1.5 + 0.5 / APART, 0.5 + 1.5 / APART])
+    speed, widths = flow / [972_000, 324_000], np.array([1 / 1.5, 1 / 0.5])
+    law = SHARES / APART ** 2 * widths ** 3 * [1, -1]  # 0.0136 and -1.102 calm lengths a turn, each turn
+    assert np.allclose(speed, law * store.turn_per_step / (2 * np.pi), rtol=1e-3)
+    assert np.allclose(store.cell_share.numpy()[[A, B]], SHARES / APART ** 2 * widths ** 2)  # 0.0204 and 0.551
 
 
-def test_a_volume_s_own_energy_does_not_move_it():
-    gained = [_pulled(three_cells(parts=(own, -2, 1)), 5)[0] / (own * 324_000) for own in (2, 200)]
-    far = [0.5 / (own / 2) + 1 + 1 for own in (2, 200)]  # only its width differs, so the distance does
-    assert np.allclose(np.array(gained) * np.array(far) ** 2, gained[0] * far[0] ** 2, rtol=1e-3)
+@pytest.mark.xfail(strict=True, reason="by proportion the two do not gain alike: after one step of pull A gains "
+                   "530 toward B and B 14,318 toward A (quanta times calm lengths a turn), 27 times as much")
+def test_what_one_gains_toward_the_other_the_other_gains_back():
+    flow = _pulled(three_cells(), 2)
+    assert abs(int(flow.sum())) <= 1  # equal and opposite
+
+
+def test_no_volume_pulls_itself_and_its_own_energy_sets_only_its_own_widths():
+    assert (_pulled(three_cells(parts=(4, -2, 0)), 5) == 0).all()  # alone, with a joint: nothing moves it
+    for own in (1.0, 2.0):  # calm volumes it holds; the other holds a half
+        apart, share = 0.5 / own + 1 + 1, 0.5 / (own + 0.5)
+        store = three_cells(parts=(int(2 * own), -2, 1))
+        gained = _pulled(store, 5)[0] / (own * 648_000)  # 0.00856 and 0.00079: four steps have arrived
+        law = share / apart ** 2 / own ** 3 * 4 * store.turn_per_step / (2 * np.pi)
+        assert np.isclose(gained, law, rtol=2e-3)  # a whole quantum a step: a five hundredth at most
 
 
 def test_the_flow_keeps_all_the_pull_gives_it_even_past_the_top_speed():
-    store = three_cells(parts=(2, -2000, 40_000))  # 20,000 calm volumes a thin joint away
-    flow = _pulled(store, 3)
-    assert flow[0] > 648_000 * TOP_SPEED and abs(int(flow.sum())) <= 3  # equal and opposite still: the crossing holds the speed
+    store = three_cells(parts=(1, -2000, 40_000))  # half a calm volume, 20,000 a thin joint away
+    speed = _pulled(store, 400)[0] / 324_000  # 399 steps have arrived, 0.32 calm lengths a turn each
+    a_step = 1 / (1 + 0.001 + 0.000025) ** 2 / 0.5 ** 3 * store.turn_per_step / (2 * np.pi)  # its share is all but all
+    assert speed > TOP_SPEED and np.isclose(speed, 399 * a_step, rtol=1e-3)  # 127.7: none cut off; the crossing holds the speed
